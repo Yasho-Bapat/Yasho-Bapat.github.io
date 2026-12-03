@@ -2,14 +2,14 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
-import { profile, career, leisure, ageOn } from '../data/profile';
+import { profile, career, leisure, ageOn, kmTravelled } from '../data/profile';
 
 const age = ageOn(new Date());
 const posts = (await getCollection('blog')).sort((a, b) => {
   if (a.data.status !== b.data.status) return a.data.status === 'published' ? -1 : 1;
   return (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0);
 });
-const current = career.find((job) => job.current) ?? career[0];
+const current = career.find((job) => job.current) ?? career[career.length - 1];
 const year = new Date().getFullYear();
 ---
 
@@ -55,10 +55,10 @@ const year = new Date().getFullYear();
         <div class="box">
           <h3 class="box-title">By the Numbers</h3>
           <dl class="numbers">
-            <div><dt data-age>{age}</dt><dd>years in print</dd></div>
-            <div><dt>{career.length - 1}</dt><dd>engineering employers to date</dd></div>
+            <div><dt data-age>{age}</dt><dd>years</dd></div>
+            <div><dt>{career.length - 1}</dt><dd>organizations contributed to</dd></div>
             <div><dt>2</dt><dd>instruments, one of them loud</dd></div>
-            <div><dt>24</dt><dd>Grands Prix on the calendar</dd></div>
+            <div><dt>{kmTravelled.toLocaleString('en-US')}</dt><dd>km travelled</dd></div>
             <div><dt>∞</dt><dd>countries left to visit</dd></div>
           </dl>
         </div>
@@ -239,14 +239,15 @@ const year = new Date().getFullYear();
   .numbers {
     margin: 0;
     display: grid;
-    gap: 10px;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 14px;
   }
 
   .numbers div {
+    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: subgrid;
     align-items: baseline;
-    gap: 10px;
     border-bottom: 1px dotted var(--ink-faint);
     padding-bottom: 8px;
   }
