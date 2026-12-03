@@ -32,7 +32,7 @@ npm run build    # outputs to dist/
   <Halftone name="beach" alt="What's in the photo" caption="Newspaper-style caption." />
   ```
 
-  It's converted to a newsprint halftone at build time (`src/lib/halftone.ts`). Dot size, contrast and brightness are set in `HALFTONE`; crop a photo via `PHOTO_OPTIONS`.
+  It's converted to a newsprint halftone at build time (`src/lib/halftone.ts`). Dot size, contrast and brightness are set in `HALFTONE`; crop or re-tune a single photo via `PHOTO_OPTIONS`.
 
   This repo is public, so anything in `src/assets/photos/` can be downloaded as-is. Blur other people's faces in the file itself before adding it.
 

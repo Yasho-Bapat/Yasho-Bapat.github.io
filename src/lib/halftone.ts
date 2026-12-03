@@ -14,12 +14,14 @@ export const HALFTONE = {
   ink: '#1b1a17',
   contrast: 1.3, // >1 pushes mid-tones apart so faces stay readable
   gamma: 0.65, // <1 opens up shadows so dark photos don't print as solid ink
+  localContrast: 3, // evens out bright and shadowed areas so faces survive (1 = off)
 };
 
-// Optional per-photo tweaks, keyed by file name. `crop` trims a fraction off each edge.
+// Optional per-photo tweaks, keyed by file name. `crop` trims a fraction off each edge;
+// `gamma`, `contrast` and `localContrast` override the defaults above for that photo.
 type Crop = Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>;
-export const PHOTO_OPTIONS: Record<string, { crop?: Crop }> = {
-  friends: { crop: { top: 0.2 } }, // friends' faces are blurred in the source file
+export const PHOTO_OPTIONS: Record<string, { crop?: Crop; gamma?: number; contrast?: number; localContrast?: number }> = {
+  drive: { crop: { top: 0.28 }, gamma: 0.7, contrast: 1.25 },
 };
 
 export async function listPhotos(): Promise<string[]> {
@@ -55,7 +57,12 @@ export async function halftoneSize(name: string) {
 
 export async function renderHalftone(name: string): Promise<Buffer> {
   const { width, height } = await halftoneSize(name);
-  const { cell, angle, ink, contrast, gamma } = HALFTONE;
+  const { cell, angle, ink } = HALFTONE;
+  const {
+    contrast = HALFTONE.contrast,
+    gamma = HALFTONE.gamma,
+    localContrast = HALFTONE.localContrast,
+  } = PHOTO_OPTIONS[name] ?? {};
 
   // Greyscale luminance at one sample per output pixel.
   const { data } = await sharp(await findPhoto(name))
@@ -64,6 +71,7 @@ export async function renderHalftone(name: string): Promise<Buffer> {
     .resize(width, height, { fit: 'fill' })
     .greyscale()
     .normalise()
+    .clahe({ width: 64, height: 64, maxSlope: localContrast })
     .sharpen({ sigma: 1.2 }) // dots soften edges, so pre-sharpen to keep faces crisp
     .raw()
     .toBuffer({ resolveWithObject: true });
