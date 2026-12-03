@@ -1,0 +1,575 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
+import { profile, career, leisure, ageOn } from '../data/profile';
+
+const age = ageOn(new Date());
+const posts = (await getCollection('blog')).sort((a, b) => {
+  if (a.data.status !== b.data.status) return a.data.status === 'published' ? -1 : 1;
+  return (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0);
+});
+const current = career.find((job) => job.current) ?? career[0];
+const year = new Date().getFullYear();
+---
+
+<Base>
+  <Masthead />
+
+  <main>
+    <!-- Front page -->
+    <section id="front" class="front">
+      <article class="lead">
+        <p class="kicker">Exclusive · Profile</p>
+        <h2 class="headline lead-head">
+          Local Engineer, <span data-age>{age}</span>, Now Shipping Code at {current.org}
+        </h2>
+        <p class="deck">
+          {profile.name}, a veteran of research labs at NYU Tandon and the engineering floor at Toradex, has
+          taken a seat at {current.org}. Sources say the piano still gets played.
+        </p>
+        <p class="byline">By Our Staff Reporter · Filed from the Front Page</p>
+        <div class="columns">
+          <p class="dropcap">
+            {profile.shortName} Bapat is a {current.role.toLowerCase()} at {current.org}, where the work is building
+            software that companies run on. It is, by all accounts, the latest chapter in a career that began in
+            computer science classrooms at BITS Pilani’s Goa campus.
+          </p>
+          <p>
+            Before {current.org}, Bapat interned at Toradex, and before that spent a research internship at the NYU
+            Tandon School of Engineering. A full record of employment appears in the Careers section of this edition.
+          </p>
+          <p>
+            Away from the keyboard, Bapat plays and watches football, follows Formula 1 with a devotion bordering on
+            the religious, plays the piano, and can keep time on a drum kit. Weekends tend to involve the PlayStation 5,
+            friends, and long drives with no particular destination.
+          </p>
+          <p>
+            Asked about the year ahead, Bapat said the plan is simple: write more, and travel more. This newspaper
+            will be watching on both counts.
+          </p>
+        </div>
+      </article>
+
+      <aside class="rail">
+        <div class="box">
+          <h3 class="box-title">By the Numbers</h3>
+          <dl class="numbers">
+            <div><dt data-age>{age}</dt><dd>years in print</dd></div>
+            <div><dt>{career.length - 1}</dt><dd>engineering employers to date</dd></div>
+            <div><dt>2</dt><dd>instruments, one of them loud</dd></div>
+            <div><dt>24</dt><dd>Grands Prix on the calendar</dd></div>
+            <div><dt>∞</dt><dd>countries left to visit</dd></div>
+          </dl>
+        </div>
+
+        <div class="box">
+          <h3 class="box-title">Inside This Edition</h3>
+          <ul class="index">
+            <li><a href="#careers">Careers</a><span>From the Lab to the Ledger</span></li>
+            <li><a href="#opinion">Opinion</a><span>Essays, coming soon</span></li>
+            <li><a href="#leisure">Sports &amp; Leisure</a><span>Football, F1, piano</span></li>
+            <li><a href="#classifieds">Classifieds</a><span>Wanted: passport stamps</span></li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Careers -->
+    <section id="careers">
+      <div class="section-flag"><h2>Careers</h2><span>The record of employment</span></div>
+      <h3 class="headline section-head">From the Lab to the Ledger: A Career in {career.length} Acts</h3>
+      <ol class="timeline">
+        {
+          career.map((job) => (
+            <li class:list={{ current: job.current }}>
+              <p class="when">{job.when || ' '}</p>
+              <div>
+                <h4>{job.org}</h4>
+                <p class="role">{job.role}</p>
+                <p class="blurb">{job.blurb}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- Opinion / blog -->
+    <section id="opinion">
+      <div class="section-flag"><h2>Opinion</h2><span>Essays by {profile.shortName} Bapat</span></div>
+      <div class="op-grid">
+        {
+          posts.map((post) => (
+            <article class="op">
+              {post.data.status === 'planned' ? (
+                <p class="stamp">Coming Soon</p>
+              ) : (
+                <p class="kicker">
+                  {post.data.date?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                </p>
+              )}
+              <h3 class="headline op-head">
+                {post.data.status === 'published' ? (
+                  <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                ) : (
+                  post.data.title
+                )}
+              </h3>
+              <p class="op-dek">{post.data.dek}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Leisure -->
+    <section id="leisure">
+      <div class="section-flag"><h2>Sports &amp; Leisure</h2><span>Off the clock</span></div>
+      <div class="leisure-grid">
+        <div>
+          <p class="kicker">Sport</p>
+          {
+            leisure.sports.map((item) => (
+              <article class="brief">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))
+          }
+        </div>
+        <div>
+          <p class="kicker">Arts &amp; Music</p>
+          {
+            leisure.arts.map((item) => (
+              <article class="brief">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))
+          }
+        </div>
+        <div>
+          <p class="kicker">Society</p>
+          {
+            leisure.society.map((item) => (
+              <article class="brief">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Classifieds -->
+    <section id="classifieds">
+      <div class="section-flag"><h2>Classifieds</h2><span>Notices &amp; correspondence</span></div>
+      <div class="ads">
+        <div class="ad ad-feature">
+          <p class="ad-label">Wanted</p>
+          <p class="ad-head">More Passport Stamps</p>
+          <p>
+            Young engineer seeks new cities, coastlines and mountain roads. Will travel. Recommendations welcomed by
+            post (see Correspondence).
+          </p>
+        </div>
+        <div class="ad">
+          <p class="ad-label">Seeking</p>
+          <p class="ad-head">Co-Driver</p>
+          <p>For long drives. Must tolerate loud music and pit-stop strategy debates.</p>
+        </div>
+        <div class="ad">
+          <p class="ad-label">Lost</p>
+          <p class="ad-head">Sleep</p>
+          <p>Last seen before a night-race weekend. No reward offered.</p>
+        </div>
+        <div class="ad">
+          <p class="ad-label">Correspondence</p>
+          <p class="ad-head">Write to the Editor</p>
+          <ul class="contact">
+            <li><a href={profile.links.email}>Email</a></li>
+            <li><a href={profile.links.linkedin}>LinkedIn</a></li>
+            <li><a href={profile.links.github}>GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <span>© {year} {profile.name}</span>
+    <span>Printed in HTML · Set in Playfair &amp; Source Serif</span>
+  </footer>
+</Base>
+
+<style>
+  .front {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 32px;
+    margin-top: 28px;
+  }
+
+  .lead-head {
+    font-size: clamp(36px, 5.4vw, 64px);
+  }
+
+  .rail {
+    border-left: 1px solid var(--rule);
+    padding-left: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .box-title {
+    font-family: var(--font-label);
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border-top: 3px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 5px 0 3px;
+    margin: 0 0 12px;
+  }
+
+  .numbers {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .numbers div {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: baseline;
+    gap: 10px;
+    border-bottom: 1px dotted var(--ink-faint);
+    padding-bottom: 8px;
+  }
+
+  .numbers dt {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .numbers dd {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .index li {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--ink-faint);
+  }
+
+  .index a {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 18px;
+    text-decoration: none;
+  }
+
+  .index span {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* Careers */
+  .section-head {
+    font-size: clamp(26px, 3.4vw, 38px);
+    max-width: 22ch;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .timeline li {
+    position: relative;
+    padding: 22px 20px 4px 0;
+  }
+
+  .timeline li + li {
+    padding-left: 20px;
+    border-left: 1px solid var(--ink-faint);
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--rule);
+  }
+
+  .timeline li + li::before {
+    left: 20px;
+  }
+
+  .timeline li.current::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .when {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 4px;
+  }
+
+  .timeline h4 {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.15;
+    margin: 0 0 4px;
+  }
+
+  .role {
+    font-style: italic;
+    margin: 0 0 8px;
+    color: var(--ink-soft);
+  }
+
+  .blurb {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  /* Opinion */
+  .op-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .op {
+    padding: 0 22px;
+  }
+
+  .op:first-child {
+    padding-left: 0;
+  }
+
+  .op + .op {
+    border-left: 1px solid var(--ink-faint);
+  }
+
+  .stamp {
+    display: inline-block;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    padding: 1px 8px;
+    margin: 0 0 10px;
+    transform: rotate(-2deg);
+  }
+
+  .op-head {
+    font-size: 26px;
+    font-style: italic;
+  }
+
+  .op-head a {
+    text-decoration: none;
+  }
+
+  .op-dek {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  /* Leisure */
+  .leisure-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .leisure-grid > div {
+    padding: 0 22px;
+  }
+
+  .leisure-grid > div:first-child {
+    padding-left: 0;
+  }
+
+  .leisure-grid > div + div {
+    border-left: 1px solid var(--ink-faint);
+  }
+
+  .brief {
+    border-bottom: 1px dotted var(--ink-faint);
+    padding: 8px 0 12px;
+  }
+
+  .brief:last-child {
+    border-bottom: 0;
+  }
+
+  .brief h3 {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 22px;
+    margin: 0 0 2px;
+  }
+
+  .brief p {
+    margin: 0;
+  }
+
+  /* Classifieds */
+  .ads {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ad {
+    border: 1px solid var(--rule);
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .ad p {
+    margin: 0 0 6px;
+  }
+
+  .ad-feature {
+    grid-column: span 2;
+    border-width: 3px;
+    border-style: double;
+  }
+
+  .ad-label {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .ad-head {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 22px;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .ad-feature .ad-head {
+    font-size: 30px;
+  }
+
+  .contact {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contact li + li {
+    margin-top: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .timeline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 18px;
+    }
+    .timeline li:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .timeline li:nth-child(odd)::before {
+      left: 0;
+    }
+    .ads {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ad-feature {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .front {
+      grid-template-columns: 1fr;
+    }
+    .rail {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .timeline {
+      grid-template-columns: 1fr;
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+      margin-left: 6px;
+    }
+    .timeline li,
+    .timeline li + li,
+    .timeline li:nth-child(odd) {
+      padding: 0 0 18px 22px;
+      border-left: 0;
+    }
+    .timeline li::before,
+    .timeline li + li::before,
+    .timeline li:nth-child(odd)::before {
+      top: 6px;
+      left: -7px;
+    }
+    .op-grid,
+    .leisure-grid {
+      grid-template-columns: 1fr;
+    }
+    .op,
+    .op:first-child,
+    .leisure-grid > div,
+    .leisure-grid > div:first-child {
+      padding: 14px 0;
+      border-left: 0;
+    }
+    .op + .op,
+    .leisure-grid > div + div {
+      border-left: 0;
+      border-top: 1px solid var(--ink-faint);
+    }
+    .ads {
+      grid-template-columns: 1fr;
+    }
+    .ad-feature {
+      grid-column: auto;
+    }
+  }
+</style>

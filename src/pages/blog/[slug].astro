@@ -1,0 +1,86 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (post) => post.data.status === 'published');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Base title={`${post.data.title} — ${profile.paper}`} description={post.data.dek}>
+  <Masthead />
+  <article class="story">
+    <p class="kicker">Opinion</p>
+    <h2 class="headline">{post.data.title}</h2>
+    <p class="deck">{post.data.dek}</p>
+    <p class="byline">
+      By {profile.name}
+      {post.data.date && ` · ${post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`}
+    </p>
+    <div class="body">
+      <Content />
+    </div>
+    <p class="back"><a href="/#opinion">← Back to the front page</a></p>
+  </article>
+</Base>
+
+<style>
+  .story {
+    max-width: 700px;
+    margin: 40px auto 0;
+  }
+
+  .headline {
+    font-size: clamp(34px, 5vw, 54px);
+  }
+
+  .body :global(p:first-of-type)::first-letter {
+    float: left;
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 4.4em;
+    line-height: 0.82;
+    padding: 6px 8px 0 0;
+  }
+
+  .body :global(h2),
+  .body :global(h3) {
+    font-family: var(--font-head);
+    font-weight: 800;
+    margin: 32px 0 8px;
+  }
+
+  .body :global(blockquote) {
+    margin: 24px 0;
+    padding: 4px 0 4px 18px;
+    border-left: 3px solid var(--accent);
+    font-family: var(--font-head);
+    font-style: italic;
+    font-size: 22px;
+  }
+
+  .body :global(pre) {
+    overflow-x: auto;
+    padding: 14px;
+    font-size: 14px;
+  }
+
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .back {
+    margin-top: 40px;
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+</style>

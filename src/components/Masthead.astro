@@ -1,0 +1,80 @@
+---
+import { profile, ageOn, BIRTHDAY } from '../data/profile';
+
+const today = new Date();
+const age = ageOn(today);
+const daysAlive = Math.floor((today.getTime() - new Date(BIRTHDAY).getTime()) / 86_400_000);
+
+function roman(n: number): string {
+  const table: [number, string][] = [
+    [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
+  ];
+  let out = '';
+  for (const [value, numeral] of table) {
+    while (n >= value) {
+      out += numeral;
+      n -= value;
+    }
+  }
+  return out;
+}
+
+const longDate = today.toLocaleDateString('en-GB', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<header>
+  <div class="ears">
+    <span>
+      Vol. <span data-roman-age>{roman(age)}</span> · No.
+      <span data-days-alive>{daysAlive.toLocaleString('en-US')}</span>
+    </span>
+    <span class="hide-sm">Forecast: clear skies, high chance of commits</span>
+    <span class="hide-sm">Price: Free</span>
+  </div>
+
+  <h1 class="nameplate"><a href="/">{profile.paper}</a></h1>
+  <p class="motto">“{profile.motto}”</p>
+
+  <div class="dateline">
+    <span class="hide-sm" data-today>{longDate}</span>
+    <ul class="sections">
+      <li><a href="/#front">Front Page</a></li>
+      <li><a href="/#careers">Careers</a></li>
+      <li><a href="/#opinion">Opinion</a></li>
+      <li><a href="/#leisure">Leisure</a></li>
+      <li><a href="/#classifieds">Classifieds</a></li>
+    </ul>
+    <span class="hide-sm">Est. 30 June 2003</span>
+  </div>
+</header>
+
+<script define:vars={{ birthday: BIRTHDAY }}>
+  // The page is built once, so refresh the date-dependent bits in the reader's browser.
+  const now = new Date();
+  const [y, m, d] = birthday.split('-').map(Number);
+  let age = now.getFullYear() - y;
+  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age -= 1;
+  const numerals = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let roman = '';
+  let n = age;
+  for (const [value, numeral] of numerals) {
+    while (n >= value) {
+      roman += numeral;
+      n -= value;
+    }
+  }
+  const days = Math.floor((now - new Date(birthday)) / 86400000);
+  const set = (sel, text) => document.querySelectorAll(sel).forEach((el) => (el.textContent = text));
+  set('[data-age]', String(age));
+  set('[data-roman-age]', roman);
+  set('[data-days-alive]', days.toLocaleString('en-US'));
+  set(
+    '[data-today]',
+    now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+  );
+</script>
