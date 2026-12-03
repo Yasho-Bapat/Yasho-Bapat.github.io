@@ -1,0 +1,62 @@
+---
+import { halftoneSize } from '../lib/halftone';
+
+interface Props {
+  /** File name in src/assets/photos, without the extension. */
+  name: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+}
+
+const { name, alt, caption, credit } = Astro.props;
+const { width, height } = await halftoneSize(name);
+---
+
+<figure class="halftone">
+  <img src={`/halftone/${name}.png`} {alt} {width} {height} loading="lazy" decoding="async" />
+  {
+    (caption || credit) && (
+      <figcaption>
+        {caption}
+        {credit && <span class="credit">{credit}</span>}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .halftone {
+    margin: 0 0 14px;
+    break-inside: avoid;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--ink-faint);
+  }
+
+  figcaption {
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    text-align: left;
+    padding-top: 6px;
+    border-bottom: 1px solid var(--ink-faint);
+    padding-bottom: 6px;
+  }
+
+  .credit {
+    display: block;
+    font-family: var(--font-label);
+    font-style: normal;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+</style>

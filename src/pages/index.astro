@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
+import Halftone from '../components/Halftone.astro';
 import { profile, career, leisure, ageOn, kmTravelled } from '../data/profile';
 
 const age = ageOn(new Date());
@@ -29,6 +30,12 @@ const year = new Date().getFullYear();
         </p>
         <p class="byline">By Our Staff Reporter · Filed from the Front Page</p>
         <div class="columns">
+          <Halftone
+            name="friends"
+            alt="Yasho with two friends at a night-time concert, two of them shouting mid-song"
+            caption="Bapat and friends, mid-chorus."
+            credit="Photograph: The Daily Yasho archive"
+          />
           <p class="dropcap">
             {profile.shortName} Bapat is a {current.role.toLowerCase()} at {current.org}, where the work is building
             software that companies run on. It is, by all accounts, the latest chapter in a career that began in
