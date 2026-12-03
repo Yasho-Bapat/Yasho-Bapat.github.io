@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --paper: #f3efe4;
   --paper-shade: #e9e3d3;
   --ink: #1b1a17;
@@ -11,19 +12,6 @@
   --font-head: 'Playfair Display', Georgia, serif;
   --font-body: 'Source Serif 4', Georgia, serif;
   --font-label: 'Oswald', 'Arial Narrow', sans-serif;
-}
-
-/* The night edition */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #161513;
-    --paper-shade: #201e1b;
-    --ink: #ebe5d6;
-    --ink-soft: #bdb6a6;
-    --ink-faint: #8a8476;
-    --rule: #ebe5d6;
-    --accent: #e0705f;
-  }
 }
 
 *,

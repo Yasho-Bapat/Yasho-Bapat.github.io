@@ -26,7 +26,7 @@ npm run build    # outputs to dist/
   Your post here.
   ```
 
-- **Styling:** `src/styles/global.css` (colour tokens at the top; dark mode is the "night edition").
+- **Styling:** `src/styles/global.css` (colour tokens at the top).
 
 Age, volume number (age in Roman numerals) and issue number (days since birth) are computed from the birthday in `profile.ts` and refreshed in the reader's browser, so they never go stale.
 
