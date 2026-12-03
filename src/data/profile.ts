@@ -55,7 +55,7 @@ export const career = [
 export const leisure = {
   sports: [
     { title: 'Football', text: 'Plays it, watches it, argues about it.' },
-    { title: 'Formula 1', text: 'Sunday mornings are reserved. Lights out and away we go.' },
+    { title: 'Formula 1', text: 'Sunday evenings are reserved. Lights out and away we go.' },
   ],
   arts: [
     { title: 'Piano', text: 'The instrument of choice.' },
